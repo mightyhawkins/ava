@@ -89,12 +89,27 @@ Expect `Notes/widget.md`. Nothing restarted.
 ```bash
 ava bench --pairs benchmarks/queries.jsonl
 ```
-`queries.jsonl` holds ≥ 30 real `{query, expected_path}` pairs authored by the user. Reports
-top-5 recall; **must be ≥ 0.80**.
+`queries.jsonl` holds ≥ 30 real query/note pairs authored by the user against their own vault.
+Reports top-5 recall; **must be ≥ 0.80**.
 
 > This is the one artifact that cannot be generated. Per the constitution's Quality Gates, the
 > ranking decisions in RES-007 stay *defaults* rather than *choices* until this exists — so build it
 > early enough to inform design, not merely to confirm it.
+
+**During development**, run the synthetic harness instead:
+
+```bash
+ava bench --pairs benchmarks/dev-queries.jsonl \
+          --vault "Tests/Fixtures/Andrew's Test Vault (v2)"
+```
+
+32 queries over the fixture vault. Use it to answer *"did this change make ranking worse?"* — a
+question it answers honestly. Do **not** quote its score as retrieval quality: the same author wrote
+both the notes and the queries, so it is biased upward by an unknown margin. See
+[benchmarks/README.md](../../benchmarks/README.md).
+
+Four of its rows (`N01`–`N04`) expect **zero** results and are SC-009 in benchmark form — a
+non-empty result there is a privacy leak, not a ranking miss.
 
 ### SC-003 · exact-term matching survives
 

@@ -166,8 +166,15 @@ docs/                            # PRD §10 prose deliverables — see below
 ├── README-template.md               # template for folder READMEs (FR-37, FR-41)
 └── vault-instructions-template.md   # for the user to copy into their vault root
 
-tools/probes/                    # the Phase 0 measurement scripts, kept runnable
-benchmarks/queries.jsonl         # SC-002 — user-authored, gates ranking work
+tools/
+├── probes/                      # the Phase 0 measurement scripts, kept runnable
+└── fixtures/
+    └── make_scanned_pdf.swift   # generates the image-only PDF (SC-008 fixture)
+
+benchmarks/
+├── README.md                    # why the two files below are NOT interchangeable
+├── dev-queries.jsonl            # 32 synthetic queries — regression only, NOT SC-002
+└── queries.jsonl                # real user-authored pairs — ABSENT, gates ranking work
 ```
 
 **Structure Decision**: Single Swift package, one core library plus three thin executables. The
@@ -184,7 +191,7 @@ are recorded here so `/speckit-tasks` cannot silently omit them.
 
 | Deliverable | Home | Covers | Notes |
 |---|---|---|---|
-| Retrieval quality benchmark | `benchmarks/queries.jsonl` | SC-002 | **User-authored.** The one blocking dependency — see below |
+| Retrieval quality benchmark | `benchmarks/queries.jsonl` | SC-002 | **User-authored, absent.** The one blocking dependency — see below. A synthetic stand-in (`dev-queries.jsonl`, 32 queries over a fixture vault) exists for regression detection only and explicitly does **not** satisfy SC-002 |
 | Operations runbook | `docs/runbook.md` | SC-019, NFR-11 | Must cover install, first run, and recovery from each FR-48/FR-49 failure condition, mapped to `ava doctor` exit codes 10–13 |
 | README template | `docs/README-template.md` | FR-37, FR-41 | Gives the navigation layer consistent input; ships as a template, never written into the vault |
 | Vault-root instruction file | `docs/vault-instructions-template.md` | FR-34, FR-38 | Tells Claude Code when to use navigation vs. search vs. the Writing Style document |

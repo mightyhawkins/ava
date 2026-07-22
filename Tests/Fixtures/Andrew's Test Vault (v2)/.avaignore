@@ -1,0 +1,4 @@
+# Paths excluded from indexing entirely (FR-6, FR-8, FR-9)
+Private/
+Archive/scratch-*.md
+**/*.secret.md

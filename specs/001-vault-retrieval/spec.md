@@ -623,7 +623,10 @@ before planning begins.
 7. **Retrieval quality benchmark (SC-002)**: The 30+ query-and-note pairs are authored by the user
    against their real vault. The system cannot generate them, and they must exist early enough to
    inform ranking decisions rather than merely confirm them — this is a delivery dependency, not
-   only a test artifact.
+   only a test artifact. A synthetic harness (`benchmarks/dev-queries.jsonl`, 32 queries over a
+   fixture vault) exists to catch *regression* during development; because the same author wrote
+   both its notes and its queries it is biased upward by an unknown margin and **does not satisfy
+   SC-002**. SC-002 remains open until real pairs exist.
 8. **Rename detection (FR-4)**: Content identity is determined from file content, not from
    filesystem rename events, so that renames performed by Git or by bulk tools are handled the
    same way as renames performed in Obsidian.
