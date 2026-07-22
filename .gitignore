@@ -1,0 +1,11 @@
+# Swift / SwiftPM
+.build/
+.swiftpm/
+DerivedData/
+*.xcodeproj
+
+# macOS
+.DS_Store
+
+# Local agent settings (not shared)
+.claude/settings.local.json
