@@ -1,6 +1,7 @@
 # Swift / SwiftPM
 .build/
 .swiftpm/
+Packages/
 DerivedData/
 *.xcodeproj
 

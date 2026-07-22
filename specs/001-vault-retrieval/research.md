@@ -253,14 +253,46 @@ change is required to detect it — availability is checked at runtime.
 
 ## RES-009 — Dependencies
 
-**Decision**: exactly **one** external package.
+**Decision**: exactly **one runtime** external package, plus **one test-only** package.
 
-| Dependency | Purpose | Why permitted under C5 |
-|---|---|---|
-| [`modelcontextprotocol/swift-sdk`](https://github.com/modelcontextprotocol/swift-sdk) (≥0.11.0) | MCP server + `StdioTransport` | Official SDK, open source, built from source by SPM, no binary, no runtime network |
+| Dependency | Scope | Purpose | Why permitted under C5 |
+|---|---|---|---|
+| [`modelcontextprotocol/swift-sdk`](https://github.com/modelcontextprotocol/swift-sdk) (≥0.11.0) | **runtime** | MCP server + `StdioTransport` | Official SDK, open source, built from source by SPM, no binary, no runtime network |
+| [`swiftlang/swift-testing`](https://github.com/swiftlang/swift-testing) (≥6.1.0) | **test only** | Test framework | Apple's own, source-built, and **never linked into a shipped binary** |
 
 Everything else is an OS framework: NaturalLanguage, Vision, PDFKit, Accelerate, CoreServices
 (FSEvents), SQLite3, Foundation.
+
+### Amendment (2026-07-22, during T006) — why a second package
+
+The original decision was "exactly one external package". Building Phase 1 disproved the assumption
+underneath it: **with Command Line Tools only, there is no usable test framework at all.**
+
+Measured on this machine:
+
+- `XCTest` is **absent** from the CLT toolchain entirely — no `XCTest.swiftmodule` anywhere.
+- The bundled swift-testing is **broken**: `Testing.framework` has a complete `.swiftmodule`, but
+  its companion `_Testing_Foundation.framework` ships a binary whose `Modules` symlink
+  (`→ Versions/Current/Modules`) is **dangling**. `import Testing` therefore fails with
+  `no such module '_Testing_Foundation'` even with an explicit `-F` search path.
+- No swift.org toolchain is installed.
+
+So the options were: require full Xcode (~15 GB, and it would not help CI or a second machine), or
+take swift-testing as an SPM package. The package route was verified working in a scratch project
+before being adopted — testing library 6.3.2, tests pass.
+
+**Why this is not a dilution of C5 / Principle V.** The constraint's purpose is to keep the
+*shipped* artefact free of third-party binaries and the *install* footprint to one runtime. A
+test-only, source-built dependency touches neither. Verified rather than asserted:
+
+```
+nm -a .build/debug/ava        | grep -c '7Testing'   ->  0
+nm -a .build/debug/ava-indexd | grep -c '7Testing'   ->  0
+```
+
+The dependency budget is therefore restated as **one runtime dependency** — still MCP, still linked
+to `ava` alone — and test-only dependencies held to the same "reputable, open source, source-built"
+bar. Any future addition to the *runtime* column still needs an explicit amendment here.
 
 Hand-rolling MCP was considered. Rejected: the protocol has a versioned handshake and evolving
 capability negotiation, so tracking it by hand is ongoing work with no upside, and the official SDK

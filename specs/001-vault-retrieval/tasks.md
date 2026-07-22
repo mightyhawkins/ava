@@ -36,12 +36,12 @@ Regression harness (already committed): `benchmarks/dev-queries.jsonl`
 
 **Purpose**: Package skeleton and toolchain.
 
-- [ ] T001 Create `Package.swift` at repo root declaring swift-tools-version 6.2, macOS 26 platform, library target `AvaCore`, executable targets `ava` (CLI, including `ava serve`) and `ava-indexd` (daemon), and test targets `AvaCoreTests`, `ContractTests`, `IntegrationTests`
-- [ ] T002 Add the single external dependency `https://github.com/modelcontextprotocol/swift-sdk` from 0.11.0 to `Package.swift` and link it to the `ava` target only (RES-009 — no other external package may be added)
-- [ ] T003 [P] Create the source directory skeleton `Sources/AvaCore/{Vault,Parse,Chunk,Embed,Index,Search,Navigate,Health}/` with a `.gitkeep` in each
-- [ ] T004 [P] Add `.swift-format` at repo root and a `make format` / `make lint` target in `Makefile`
-- [ ] T005 [P] Create `Tests/Support/FixtureVault.swift` exposing the fixture vault path, resolved via `#filePath` so the space, apostrophe and parentheses in `Andrew's Test Vault (v2)` are exercised by every test that uses it (SC-014)
-- [ ] T006 Verify `swift build` and `swift test` both succeed with Command Line Tools only (no full Xcode), and record the confirmation in `docs/runbook.md`
+- [X] T001 Create `Package.swift` at repo root declaring swift-tools-version 6.2, macOS 26 platform, library target `AvaCore`, executable targets `ava` (CLI, including `ava serve`) and `ava-indexd` (daemon), and test targets `AvaCoreTests`, `ContractTests`, `IntegrationTests`
+- [X] T002 Add the single **runtime** dependency `https://github.com/modelcontextprotocol/swift-sdk` from 0.11.0 to `Package.swift`, linked to the `ava` target only, plus the **test-only** dependency `https://github.com/swiftlang/swift-testing` from 6.1.0 — CLT ships no usable test framework (RES-009 amendment; no further *runtime* package may be added without amending RES-009)
+- [X] T003 [P] Create the source directory skeleton `Sources/AvaCore/{Vault,Parse,Chunk,Embed,Index,Search,Navigate,Health}/` with a `.gitkeep` in each
+- [X] T004 [P] Add `.swift-format` at repo root and a `make format` / `make lint` target in `Makefile`
+- [X] T005 [P] Create `Tests/Support/FixtureVault.swift` exposing the fixture vault path, resolved via `#filePath` so the space, apostrophe and parentheses in `Andrew's Test Vault (v2)` are exercised by every test that uses it (SC-014)
+- [X] T006 Verify `swift build` and `swift test` both succeed with Command Line Tools only (no full Xcode), and record the confirmation in `docs/runbook.md`
 
 ---
 

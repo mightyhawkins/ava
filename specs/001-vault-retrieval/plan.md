@@ -36,9 +36,12 @@ machine.
 **Language/Version**: Swift 6.2 (Command Line Tools sufficient — full Xcode not required)
 
 **Primary Dependencies**: OS frameworks only — NaturalLanguage, Vision, PDFKit, Accelerate,
-CoreServices (FSEvents), SQLite3, Foundation. Exactly one external package:
+CoreServices (FSEvents), SQLite3, Foundation. Exactly one **runtime** external package:
 [`modelcontextprotocol/swift-sdk`](https://github.com/modelcontextprotocol/swift-sdk) ≥ 0.11.0,
-source-built via SPM.
+source-built via SPM, linked to `ava` alone. Plus one **test-only** package,
+[`swiftlang/swift-testing`](https://github.com/swiftlang/swift-testing) ≥ 6.1.0 — required because
+CLT ships no usable test framework, and verified absent from both shipped binaries (RES-009
+amendment).
 
 **Storage**: SQLite 3.51.0 (system, FTS5 verified) at
 `~/Library/Application Support/ava/index.sqlite`. Vectors as **float16** BLOBs, loaded into one flat
@@ -83,7 +86,7 @@ Vector storage at float16: **29 MB today, 293 MB at 10× scale**, plus a fixed 1
 | II | Index Is a Disposable Cache ⛔ | ✅ PASS | Every table reconstructable; `ava reindex --full` is always the remedy (exit code 21 says so); per-document transactions give SC-012; no migration path is ever needed because rebuilding is free |
 | III | Zero Network at Runtime ⛔ | ✅ PASS | `requestEmbeddingAssets` confined to `ava setup` (install-time, not runtime) and asserted by test to appear in exactly one file; runtime only *reads* `hasAvailableAssets`; SC-011 runs the system with Wi-Fi off |
 | IV | On-Device, OS-Supplied Models ⛔ | ✅ PASS | `NLContextualEmbedding` + `NLEmbedding` (NaturalLanguage), Vision OCR — all OS-supplied. No hub, no vendored weights. FoundationModels eliminated as an embedding source by inspection, not assumption |
-| V | One Runtime, No Third-Party Binaries | ✅ PASS | Swift only; one source-built SPM package (official MCP SDK); everything else is an OS framework. GRDB deliberately rejected to hold the dependency count at one |
+| V | One Runtime, No Third-Party Binaries | ✅ PASS | Swift only; one source-built runtime SPM package (official MCP SDK) plus one test-only package (swift-testing), neither a binary. `nm` confirms **0** Testing symbols in `ava` and `ava-indexd`, so the shipped artefact carries one dependency exactly. GRDB deliberately rejected to hold the runtime count there |
 | VI | Structure Discovered, Not Assumed | ✅ PASS | Ranking uses content, frontmatter, tags, links, and folder READMEs only. `path_prefix` exists solely as a *caller-supplied filter*, never as a system inference. Ambiguous wiki links are reported rather than resolved by path convention |
 | VII | Privacy and Exclusion Absolute | ✅ PASS | INV-1 — exclusion applied before insert, so nothing excluded ever reaches storage; no excluded-path table; `quality_issue.detail` forbidden from quoting content; SC-009 inspects the database directly, not just responses |
 | VIII | Degrade, Never Fail | ✅ PASS | Three-rung capability ladder (contextual → sentence → keyword-only); RRF over one list is that list, so FR-51 needs no special case; empty results are valid envelopes; unreadable PDFs become quality issues, not run failures |
