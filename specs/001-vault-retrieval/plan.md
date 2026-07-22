@@ -51,7 +51,8 @@ code that touches vault paths.
 
 **Target Platform**: macOS 26.1, Apple Silicon. Single user, single machine.
 
-**Project Type**: Background daemon + CLI + MCP stdio server (three executables, shared core library)
+**Project Type**: Background daemon + CLI (which hosts the MCP stdio server as `ava serve`) — two
+executables over a shared core library
 
 **Performance Goals**: p95 search < 500 ms (NFR-1) — vector scan consumes 4.3 ms of that today,
 47.8 ms at 10× scale. Saved file searchable within 5 s (NFR-2). Full rebuild < 10 min (NFR-3) —
@@ -151,8 +152,9 @@ Sources/
 │       ├── HealthReporter.swift     # FR-48
 │       └── QualityReporter.swift    # FR-49, content-free details (NFR-10)
 ├── ava/                         # CLI executable — contracts/cli.md
-├── ava-indexd/                  # launchd daemon — FSEvents owner (FR-43)
-└── ava-mcp/                     # MCP stdio server — contracts/mcp-tools.md
+│   └── Commands/
+│       └── ServeCommand.swift       # `ava serve` — MCP stdio server, contracts/mcp-tools.md
+└── ava-indexd/                  # launchd daemon — FSEvents owner (FR-43)
 
 Tests/
 ├── AvaCoreTests/                # unit
@@ -177,12 +179,18 @@ benchmarks/
 └── queries.jsonl                # real user-authored pairs — ABSENT, gates ranking work
 ```
 
-**Structure Decision**: Single Swift package, one core library plus three thin executables. The
+**Structure Decision**: Single Swift package, one core library plus **two** thin executables. The
 split is forced by the requirements rather than by taste: FR-43 demands indexing continue when
-Claude Code is absent (a daemon), FR-50 demands diagnosis independent of Claude Code (a CLI), and
-the MCP server must be a separate short-lived stdio process that Claude Code spawns. All logic lives
-in `AvaCore` so all three stay thin and the tests target one place. INV-6 follows the same seam: the
-daemon is the only writer; CLI and MCP server open the database read-only.
+Claude Code is absent (a daemon), and FR-50 demands diagnosis independent of Claude Code (a CLI).
+
+The MCP server is `ava serve`, a subcommand rather than a third binary. It is still a separate
+short-lived process — Claude Code spawns it — but shipping one installed executable rather than two
+keeps install and removal a single step, which is what NFR-11 is asking for. `contracts/cli.md` and
+`quickstart.md` were already written against `ava serve`.
+
+All logic lives in `AvaCore` so both executables stay thin and the tests target one place. INV-6
+follows the same seam: `ava-indexd` is the only writer; the CLI, including `ava serve`, opens the
+database read-only.
 
 ### PRD §10 deliverables beyond the running system
 
