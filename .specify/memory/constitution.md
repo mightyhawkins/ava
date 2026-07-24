@@ -1,28 +1,32 @@
 <!--
 SYNC IMPACT REPORT
 ==================
-Version change: (template, unversioned) → 1.0.0
-Bump rationale: Initial ratification. All principles newly defined from PRD.md v4
-                (constraints C1–C8, non-functional requirements NFR-6/7/8/9/10).
+Version change: 1.0.0 → 2.0.0
+Bump rationale: MAJOR. Principle V redefined and elevated to NON-NEGOTIABLE to encode a
+                newly-surfaced, externally-imposed hard constraint (C9): the user's work
+                environment REMOVES any unauthorized compiled binary from the machine, so
+                the delivered system must be interpreted source, never a compiled artifact.
+                This reverses the Swift implementation decision (research RES-001) and is
+                backward-incompatible with any plan targeting a compiled binary.
 
-Modified principles: none (initial adoption)
+Driving change (2026-07-24): user disclosed that unauthorized binaries are deleted, not
+merely blocked (Gatekeeper). Only source run by an OS-authorized interpreter is safe.
+Proven viable in pure Python stdlib + ctypes against Apple system frameworks.
 
-Added sections:
-  - Core Principles I–VIII
-  - Operating Constraints
-  - Quality Gates
-  - Governance
+Modified principles:
+  - V. "One Mainstream Runtime, No Third-Party Binaries" (from C5)
+       → "Interpreted Source, No Compiled Artifacts" (C5 + new C9), now NON-NEGOTIABLE.
 
-Removed sections: none
+Other changes:
+  - Operating Constraints → Target environment RAM corrected 16GB → 8GB (spec Δ1).
+  - Quality Gates → non-negotiable set is now I–V (was I–IV).
 
-Templates requiring updates:
-  ✅ .specify/templates/plan-template.md — "Constitution Check" gate derives from this
-     file generically; no edit required.
-  ✅ .specify/templates/spec-template.md — no constitution-specific slots; no edit required.
-  ✅ .specify/templates/tasks-template.md — no constitution-specific slots; no edit required.
-  ✅ .specify/templates/checklist-template.md — no constitution-specific slots; no edit required.
-  ⚠ README.md — does not yet exist. Constitution summary to be added when PRD §10
-     README deliverable is produced.
+Downstream artifacts requiring update (the pure-Python replan, pending):
+  ⚠ specs/001-vault-retrieval/spec.md — add constraint C9, mapped to Principle V.
+  ⚠ specs/001-vault-retrieval/research.md — rewrite RES-001/005/009/013 for Python+ctypes.
+  ⚠ specs/001-vault-retrieval/plan.md — new structure; re-run Constitution Check against C9.
+  ⚠ specs/001-vault-retrieval/tasks.md — reissue tasks against the Python implementation.
+  ✅ .specify/templates/* — Constitution Check derives generically; no edit required.
 
 Follow-up TODOs: none. No placeholders deferred.
 -->
@@ -87,16 +91,27 @@ rejected. It is the reason ava is being built. Selecting a hub-sourced model —
 convenient, however much better it benchmarks — reproduces the failure that motivated the
 project.
 
-### V. One Mainstream Runtime, No Third-Party Binaries
+### V. Interpreted Source, No Compiled Artifacts (NON-NEGOTIABLE)
 
-Implementation MUST rest on a single mainstream language runtime plus reputable open-source
-libraries and operating system frameworks. Installing third-party binaries, daemons,
-database servers, or command-line tools as a runtime dependency is prohibited. Anything the
-user must install beyond the chosen runtime and its package ecosystem is a violation.
+The delivered system MUST be interpreted source, executed by an operating-system-authorized
+interpreter. No part of it may be a compiled binary — not ava itself, not any dependency,
+not a generated or cached build product. This bars standalone executables, shared libraries
+(`.so`, `.dylib`), native extension modules, and any package that ships or builds a compiled
+component (for example PyObjC, numpy, pydantic-core, native SDK bridges). Reaching
+operating-system frameworks MUST be done from source — via the interpreter's foreign-function
+interface against system dylibs — never through a compiled bridge. The runtime dependency set
+MUST rest on the interpreter's standard library plus operating-system frameworks; installing
+third-party binaries, daemons, database servers, or command-line tools remains prohibited (the
+former constraint C5).
 
-**Rationale**: The user is constrained from installing third-party binaries. A design
-requiring a separate vector database server or an external OCR binary is undeployable in the
-target environment regardless of its merits.
+**Rationale**: The user's work environment does not merely block an unauthorized binary — it
+**removes** it from the machine. A compiled ava, or a dependency carrying a compiled
+component, is deleted out from under the user; only source run by an already-authorized
+interpreter survives. This is why the implementation is the Python standard library plus a
+foreign-function interface to Apple's system frameworks, and why the convenient compiled
+bridges are excluded despite their convenience. This principle supersedes the original
+choice of a compiled language (research RES-001); a design that produces any compiled
+artifact is not a worse design, it is one the user's machine will erase.
 
 ### VI. Structure Is Discovered, Not Assumed
 
@@ -144,8 +159,9 @@ evolves without amending the invariants above.
   errored on, never reported as failures.
 - **Storage**: Content lives on disk in a standard Obsidian vault. No proprietary storage
   format for source content.
-- **Target environment**: A single user on a single Apple Silicon Mac with 16GB RAM running
-  current macOS. No multi-user, multi-device, or synchronised operation.
+- **Target environment**: A single user on a single Apple Silicon Mac running current macOS,
+  sized against an **8GB** hard floor (spec Δ1). No multi-user, multi-device, or synchronised
+  operation. The machine enforces binary-execution policy (see Principle V).
 - **Path handling**: The vault path contains both a space and an apostrophe. Every path,
   shell invocation, configuration value, and log line MUST handle this correctly.
 - **Scale**: Designs MUST remain sound at ten times the current vault size (a few thousand
@@ -154,7 +170,7 @@ evolves without amending the invariants above.
 ## Quality Gates
 
 - **Constitution check**: Every plan MUST be checked against Principles I–VIII before Phase 0
-  research and again after Phase 1 design. Violations of a NON-NEGOTIABLE principle (I–IV)
+  research and again after Phase 1 design. Violations of a NON-NEGOTIABLE principle (I–V)
   cannot be justified in a complexity-tracking table; the design MUST change.
 - **Retrieval quality benchmark**: The query-and-note pair benchmark MUST exist early enough
   to inform design decisions, not merely to confirm them. It is the only defence against
@@ -185,4 +201,4 @@ PATCH for clarifications and wording.
 point. Reviews of plans and implementations MUST verify compliance explicitly rather than
 assuming it.
 
-**Version**: 1.0.0 | **Ratified**: 2026-07-21 | **Last Amended**: 2026-07-21
+**Version**: 2.0.0 | **Ratified**: 2026-07-21 | **Last Amended**: 2026-07-24
