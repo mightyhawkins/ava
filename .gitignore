@@ -1,9 +1,19 @@
-# Swift / SwiftPM
-.build/
-.swiftpm/
-Packages/
-DerivedData/
-*.xcodeproj
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+build/
+dist/
+*.egg-info/
+
+# ava runtime state (never committed; lives outside the vault anyway)
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
 
 # macOS
 .DS_Store
